@@ -1,0 +1,21 @@
+# Python virtual environments and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local dataset files; keep placeholder files so the folders are visible in Git
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Generated outputs; keep placeholder files so the folders are visible in Git
+results/enhanced/*
+!results/enhanced/.gitkeep
+results/figures/*
+!results/figures/.gitkeep
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
