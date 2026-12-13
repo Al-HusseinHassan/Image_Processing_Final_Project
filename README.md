@@ -4,54 +4,118 @@ Course project to enhance blurred LPBlur license plate images and compare them w
 
 ## Dataset
 
-Download the approximately 110 MB dataset from [Google Drive](https://drive.google.com/file/d/1ygdpsYdFVUbDoBtcTpb-D0ag9g-ONi0S/view) and extract it into `data/raw/`. Keep the dataset out of regular Git commits; `data/` and generated `results/` should be listed in `.gitignore`.
+Download the approximately 110 MB dataset from [Google Drive](https://drive.google.com/file/d/1ygdpsYdFVUbDoBtcTpb-D0ag9g-ONi0S/view) and extract it under `data/raw/`. Keep the original dataset unchanged and out of regular Git commits. Check its actual folder and filename layout before implementing pair matching.
 
-## Project tasks
+## Project requirements
 
-- Use at least **500 blurred/sharp pairs** and convert both images to grayscale consistently.
-- Implement at least **four methods**, such as histogram equalization, CLAHE, gamma correction, unsharp masking, Wiener filtering, or Gaussian/median filtering.
-- Compare enhanced and original blurred images with the sharp references using **PSNR, SSIM, and MSE**.
-- Include visual comparisons of at least **10 examples**, results tables, a discussion, report, and presentation.
+- Use at least **500 matched blurred/sharp image pairs**.
+- Convert both images in each pair to grayscale consistently.
+- Implement at least **four classical enhancement methods**.
+- Compare the enhanced output and original blurred input to the matching sharp reference using **PSNR, SSIM, and MSE**.
+- Include visual comparisons of at least **10 examples**, a results table, discussion, report, and presentation.
 
 ## Setup
 
-Use Python 3.11. From the project folder:
+Use Python 3.11:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment, then install the classical image-processing dependencies:
+Activate the environment, then install the core packages:
 
 ```bash
 python -m pip install opencv-python numpy pandas scikit-image matplotlib
 ```
 
-PyTorch and CUDA are not required unless you add a deep-learning extension.
+PyTorch and CUDA are unnecessary for the required classical filters.
 
 ## Project structure
 
 ```text
 .
-├── data/                         # Dataset files used by the project
-│   ├── raw/                      # Original downloaded dataset; leave unchanged
-│   └── processed/                # Validated grayscale pairs and selected subset
+├── data/
+│   ├── raw/                      # Original dataset
+│   │   ├── raw/                  # Blurred input images
+│   │   └── sharp/                # Sharp reference images
+│   └── processed/                # Selected grayscale pairs
+│       ├── validation/
+│       │   ├── blur/
+│       │   └── sharp/
+│       └── test/
+│           ├── blur/
+│           └── sharp/
 ├── notebooks/
-│   └── visualize_results.ipynb   # Inspect examples and create report figures
-├── results/                      # Generated outputs; not committed
-│   ├── enhanced/                 # Filtered images, organized by method
-│   └── figures/                  # Side-by-side comparisons and charts
-├── src/                          # Reusable project code
-│   ├── prepare_dataset.py        # Match pairs, check files, convert to grayscale
-│   ├── filters.py                # Define the enhancement methods and parameters
-│   ├── enhance.py                # Apply each filter to the selected blurred images
-│   └── evaluate.py               # Compare outputs to sharp targets; save PSNR, SSIM, MSE
-├── .gitignore                    # Exclude dataset, generated outputs, and local files
-└── README.md                     # Project overview, setup, and usage
+│   └── visualize_results.ipynb   # Compare results and export charts
+├── results/
+│   ├── enhanced/                 # Enhanced images produced by the methods
+│   └── figures/                  # Charts exported from the notebook
+├── src/
+│   ├── run_pipeline.py           # Start the complete processing pipeline
+│   ├── prepare_dataset.py        # Select, grayscale, and split image pairs
+│   ├── filters.py                # Implement enhancement methods
+│   ├── enhance.py                # Apply methods to validation images
+│   └── evaluate.py               # Run the selected method on test pairs and calculate metrics
+├── .gitignore
+└── README.md
 ```
 
-The listed Python files are planned project files. Visualization will be done in the notebook.
+### What each part does
 
-Check the extracted dataset's folder and filename structure before implementing pair matching. Preserve each blurred image's link to its correct sharp reference. Keep original dataset files unchanged.
+- `data/`
+    - `raw/`
+        - Stores the original downloaded dataset.
+        - The dataset is grouped into `raw/` (blurred inputs) and `sharp/` (reference targets).
+        - Keep these originals unchanged. Download them separately because Git ignores the dataset files.
+    - `processed/`
+        - Stores a subset of **500 matched pairs** (500 blurred images and their 500 sharp references).
+        - Convert both images in every pair to grayscale using the same process.
+        - Group the images into `validation/` and `test/`; each contains matching `blur/` and `sharp/` folders.
+        - Use `validation/` to compare filters and settings for each filter.
+        - Use `test/` only after selecting the best filter and fixing its settings.
+- `notebooks/visualize_results.ipynb`
+    - Shows charts and comparison tables for the performance of different filters.
+    - Loads the saved metrics and image results for analysis.
+    - Exports charts to `results/figures/` for the report or presentation.
+- `results/`
+    - `enhanced/`
+        - Stores the enhanced images generated by the methods.
+        - Organize results by method and keep pair IDs so each output matches its source pair.
+    - `figures/`
+        - Stores charts exported from `notebooks/visualize_results.ipynb`.
+- `src/`
+    - `run_pipeline.py`
+        - Is the starting point for executing the pipeline.
+        - Runs the preparation, validation enhancement, and test evaluation steps in order.
+    - `prepare_dataset.py`
+        - Selects 500 matched image pairs from the original dataset.
+        - Converts both blurred and sharp images to grayscale.
+        - Splits the pairs into `validation/` and `test/` and saves them under `data/processed/`.
+    - `filters.py`
+        - Contains the implementation of the enhancement methods.
+        - Defines each method so it can be called by `enhance.py` and `evaluate.py`.
+    - `enhance.py`
+        - Calls the enhancement methods implemented in `filters.py`.
+        - Runs the methods on validation images so their performance and settings can be compared.
+        - Saves enhanced outputs under `results/enhanced/`.
+    - `evaluate.py`
+        - Runs the selected best filter, with its settings fixed, on the test blurred images.
+        - Compares the enhanced test images with their matching sharp references.
+        - Calculates PSNR, SSIM, and MSE, including scores for the original blurred images as a baseline.
+        - Saves the results for review in the notebook.
+- `.gitignore`
+    - Excludes dataset contents, generated outputs, virtual environments, Python caches, and notebook checkpoints from Git.
+    - Keeps small `.gitkeep` placeholders trackable so empty folders can appear in the repository.
+- `README.md` documents the dataset, setup, project structure, and workflow.
+
+## Run the pipeline
+
+Once the scripts are implemented and the dataset is extracted, run from the project root. The exact options should match the implemented command-line interface:
+
+```bash
+python src/run_pipeline.py --data data/raw --output results
+```
+
+The workflow is: prepare 500 matched pairs; convert them to grayscale and split them into validation and test sets; use validation pairs to compare filters and tune each filter's settings; choose the best filter; run it with fixed settings on the test pairs; calculate metrics against the sharp references; then use the notebook to review results and export charts. Do not use test results to choose a filter or tune settings.
 
 The assignment also links to the [LPDGAN project repository](https://github.com/haoyGONG/LPDGAN).
