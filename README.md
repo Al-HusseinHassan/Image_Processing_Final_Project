@@ -110,12 +110,18 @@ PyTorch and CUDA are unnecessary for the required classical filters.
 
 ## Run the pipeline
 
-Once the scripts are implemented and the dataset is extracted, run from the project root. The exact options should match the implemented command-line interface:
+### Run dataset preparation by itself
 
-```bash
-python src/run_pipeline.py --data data/raw --output results
-```
+To create the grayscale validation and test subsets without running the rest of the pipeline:
 
-The workflow is: prepare 500 matched pairs; convert them to grayscale and split them into validation and test sets; use validation pairs to compare filters and tune each filter's settings; choose the best filter; run it with fixed settings on the test pairs; calculate metrics against the sharp references; then use the notebook to review results and export charts. Do not use test results to choose a filter or tune settings.
+1. Put the blurred images in `data/raw/blur/` and their matching sharp references in `data/raw/sharp/`.
+2. Open a terminal in the project root and activate the project's Python environment.
+3. Run:
+
+    ```bash
+    python src/prepare_dataset.py
+    ```
+
+## Original Repository
 
 The assignment also links to the [LPDGAN project repository](https://github.com/haoyGONG/LPDGAN).
